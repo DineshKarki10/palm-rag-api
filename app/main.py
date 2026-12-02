@@ -1,17 +1,45 @@
-# importing required libraries
+# Import the necessary libraries
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-# Create the FastAPI application instance.
+from app.core.config import settings
+from app.db.session import Base, engine
+
+# Importing models registers them with SQLAlchemy metadata.
+import app.db.models  # noqa: F401
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Runs when the application starts and stops.
+    """
+
+    # Create database tables if they don't exist.
+    Base.metadata.create_all(bind=engine)
+
+    print("Database initialized successfully.")
+
+    yield
+
+    # Application shutdown.
+    engine.dispose()
+
+
 app = FastAPI(
-    title="Palm Mind AI - RAG Backend API",
-    description="Document ingestion and conversational RAG APIs",
+    title=settings.app_name,
+    description=(
+        "Document ingestion and conversational RAG APIs"
+    ),
     version="1.0.0",
+    lifespan=lifespan
 )
+
 
 @app.get("/health")
 async def health_check():
-    # Basic health-check endpoint to verify that the backend is running.
     return {
         "status": "healthy",
-        "application": "Palm Mind AI RAG Backend"
+        "application": settings.app_name
     }
