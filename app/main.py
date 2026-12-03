@@ -9,6 +9,7 @@ from app.db.session import Base, engine
 # Importing models registers them with SQLAlchemy metadata.
 import app.db.models  # noqa: F401
 
+from app.api.routes.documents import router as documents_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -36,6 +37,11 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Register API routes.
+app.include_router(
+    documents_router,
+    prefix="/api/v1"
+)
 
 @app.get("/health")
 async def health_check():

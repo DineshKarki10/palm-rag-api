@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
+from typing import Literal
+
 
 class DocumentResponse(BaseModel):
     """
@@ -20,3 +22,24 @@ class DocumentResponse(BaseModel):
 
     # Allows Pydantic to read data from SQLAlchemy objects.
     model_config = ConfigDict(from_attributes=True)
+
+
+class DocumentUploadResponse(BaseModel):
+    """
+    Response returned after successful document ingestion.
+    """
+
+    success: bool
+
+    document_id: str
+
+    filename: str
+
+    chunking_strategy: Literal[
+        "fixed",
+        "paragraph"
+    ]
+
+    total_chunks: int
+
+    message: str
