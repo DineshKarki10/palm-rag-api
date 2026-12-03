@@ -1,3 +1,4 @@
+
 fastapi
 uvicorn[standard]
 pydantic
@@ -11,10 +12,16 @@ email-validator
 sentence-transformers
 qdrant-client
 
-redis
-httpx
+# Groq LLM API
+groq
 
+# Upstash Redis REST SDK
+upstash-redis
+
+# HTTP requests and environment variables
+httpx
 python-dotenv
 
+# Testing
 pytest
 pytest-asyncio
