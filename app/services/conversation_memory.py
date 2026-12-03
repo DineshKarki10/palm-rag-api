@@ -108,3 +108,71 @@ async def clear_conversation(conversation_id: str) -> None:
     key = get_conversation_key(conversation_id)
 
     await redis_client.delete(key)
+
+
+# Keep unfinished booking details for up to one hour.
+BOOKING_DRAFT_TTL = 60 * 60
+
+
+def get_booking_draft_key(conversation_id: str) -> str:
+    """
+    Generate a separate Redis key for a conversation's
+    temporary interview booking details.
+    """
+
+    return f"booking_draft:{conversation_id}"
+
+
+async def get_booking_draft(
+    conversation_id: str
+) -> dict | None:
+    """
+    Retrieve an unfinished booking from Redis.
+
+    Returns None when the conversation has no active booking.
+    """
+
+    key = get_booking_draft_key(conversation_id)
+
+    stored_draft = await redis_client.get(key)
+
+    if stored_draft is None:
+        return None
+
+    # Redis normally returns a string, but handle bytes too.
+    if isinstance(stored_draft, bytes):
+        stored_draft = stored_draft.decode("utf-8")
+
+    return json.loads(stored_draft)
+
+
+async def save_booking_draft(
+    conversation_id: str,
+    draft: dict
+) -> None:
+    """
+    Save or update temporary booking details.
+
+    The draft automatically expires after one hour.
+    """
+
+    key = get_booking_draft_key(conversation_id)
+
+    await redis_client.set(
+        key,
+        json.dumps(draft),
+        ex=BOOKING_DRAFT_TTL
+    )
+
+
+async def clear_booking_draft(
+    conversation_id: str
+) -> None:
+    """
+    Delete temporary booking details after confirmation
+    or when the user cancels the booking.
+    """
+
+    key = get_booking_draft_key(conversation_id)
+
+    await redis_client.delete(key)
