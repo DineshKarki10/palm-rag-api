@@ -4,17 +4,22 @@ venv/
 
 # Environment variables
 .env
+.env.*
 
 # Python cache
 __pycache__/
 *.py[cod]
 
 # Database
-*.db
+*.db*.sqlite
+*.sqlite3
 
 # Model cache
 .cache/
 models/
+
+# Uploaded files
+uploads/
 
 # Testing
 .pytest_cache/

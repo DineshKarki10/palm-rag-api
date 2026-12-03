@@ -10,6 +10,8 @@ from app.db.session import Base, engine
 import app.db.models  # noqa: F401
 
 from app.api.routes.documents import router as documents_router
+from app.api.routes.chat import router as chat_router
+from app.api.routes.bookings import router as bookings_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -40,6 +42,18 @@ app = FastAPI(
 # Register API routes.
 app.include_router(
     documents_router,
+    prefix="/api/v1"
+)
+
+# Register the chat API routes.
+app.include_router(
+    chat_router,
+    prefix="/api/v1"
+)
+
+# Register the interview booking API routes.
+app.include_router(
+    bookings_router,
     prefix="/api/v1"
 )
 
